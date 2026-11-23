@@ -66,7 +66,7 @@ Read endpoints are public; all write endpoints require a valid JWT.
 - **Database:** MySQL (AWS RDS in higher environments)
 - **Testing:** JUnit, Mockito (unit and integration tests)
 - **Build:** Maven
-- **Cloud and CI/CD:** AWS Elastic Beanstalk, AWS RDS, GitHub Actions
+- **Cloud and CI/CD:** AWS EC2, AWS RDS, GitHub Actions
 - **AI:** Groq LLM API, Model Context Protocol (MCP)
 
 ## Testing
@@ -97,7 +97,7 @@ On Linux or macOS, use `./mvnw -B test -Dtest='*IntegrationTests'`.
 
 ## Deployment
 
-Both services are deployed on **AWS Elastic Beanstalk**, using **RDS MySQL** in higher environments. **GitHub Actions** builds, runs the unit tests and deploys automatically on every push to **main** branch.
+Both services run on a single **AWS EC2** instance, using **RDS MySQL** in higher environments. **GitHub Actions** builds, runs the unit tests and deploys automatically on every push to **main** branch.
 
 ## Development Approach
 
