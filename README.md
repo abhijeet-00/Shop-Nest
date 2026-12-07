@@ -1,10 +1,10 @@
 # Shop-Nest
 
-Microservices-based e-commerce backend in Java and Spring Boot: JWT and OAuth 2.0 (Google, GitHub) login, product catalog, Razorpay payments (test mode), AWS deployment, and an MCP server for AI access to catalog data.
+Microservices-based e-commerce backend in Java and Spring Boot: JWT and OAuth 2.0 (Google, GitHub) login, product catalog, Razorpay and Stripe payments (test mode), AWS deployment, and an MCP server for AI access to catalog data.
 
 ## Overview
 
-Shop-Nest is a backend e-commerce platform split into independent services. Users can sign in with a password or with **Google or GitHub through OAuth 2.0**, and every login ends with the same **JWT** for later API calls. It also supports **role-based access (Admin / User)**, product browsing and search, LLM-generated product pitches, and **payment order creation through Razorpay (test mode)**. A separate MCP server exposes catalog data to AI tools.
+Shop-Nest is a backend e-commerce platform split into independent services. Users can sign in with a password or with **Google or GitHub through OAuth 2.0**, and every login ends with the same **JWT** for later API calls. It also supports **role-based access (Admin / User)**, product browsing and search, LLM-generated product pitches, and **payment order creation through Razorpay and Stripe (test mode)**. A separate MCP server exposes catalog data to AI tools.
 
 ## Repositories
 
@@ -12,7 +12,7 @@ Shop-Nest is a backend e-commerce platform split into independent services. User
 |---|---|---|
 | **User Authentication Service** | Registration, password and OAuth 2.0 login, JWT issuing and role-based authorization | [User Auth](https://github.com/abhijeet-00/UserAuthService) |
 | **Product Catalog Service** | Product browsing, categories, search and product management | [Product Catalog](https://github.com/abhijeet-00/ProductCatalogService) |
-| **Payment Service** | Creates Razorpay payment orders (test mode) | [Payment Service](https://github.com/abhijeet-00/PaymentService) |
+| **Payment Service** | Creates payment orders through Razorpay and Stripe (test mode) | [Payment Service](https://github.com/abhijeet-00/PaymentService) |
 | **Catalog MCP Server** | Exposes product retrieval tools to AI clients via Model Context Protocol | [MCP Catalog](https://github.com/abhijeet-00/MCP-Catalog) |
 
 ## Architecture
@@ -28,6 +28,7 @@ flowchart LR
     Catalog --> Ext[External product API]
     Catalog --> LLM[Groq LLM API]
     Pay --> RZP["Razorpay (test mode)"]
+    Pay --> STR["Stripe (test mode)"]
     MCP[Catalog MCP Server] --> Catalog
     AI[AI clients] --> MCP
 ```
@@ -60,7 +61,7 @@ Read endpoints are public; all write endpoints require a valid JWT.
 - **Product management** for authenticated users, with delete restricted to Admins
 - Catalog data **seeded from an external API**
 - **LLM-generated product pitches** using the Groq API
-- **Payment order creation** with **Razorpay** (test mode)
+- **Payment order creation** with **Razorpay** and **Stripe** (test mode)
 - **Custom MCP server** exposing product retrieval tools to AI clients
 
 ## Tech Stack
@@ -68,7 +69,7 @@ Read endpoints are public; all write endpoints require a valid JWT.
 - **Language and framework:** Java 17, Spring Boot, Spring Security, Spring Data JPA, Hibernate
 - **Auth:** OAuth 2.0 (Google, GitHub), JWT
 - **Database:** MySQL (AWS RDS in higher environments)
-- **Payments:** Razorpay (test mode)
+- **Payments:** Razorpay, Stripe (test mode)
 - **Testing:** JUnit, Mockito (unit and integration tests)
 - **Build:** Maven
 - **Cloud and CI/CD:** AWS EC2, AWS RDS, GitHub Actions
@@ -76,7 +77,7 @@ Read endpoints are public; all write endpoints require a valid JWT.
 
 ## Testing
 
-Both the User Authentication Service and the Product Catalog Service have **unit tests** and **integration tests**, written with **JUnit** and **Mockito**. Unit tests run as a step after the build in each service's pipeline.
+The User Authentication Service, Product Catalog Service and Payment Service all have **unit tests** and **integration tests**, written with **JUnit** and **Mockito**.
 
 **Unit tests**
 
@@ -92,6 +93,12 @@ Product Catalog Service
 mvn -q test -Dtest='GroqPitchServiceTests,ProductInventoryServiceTests,DummyProductServiceTests,CategoryServiceTests'
 ```
 
+Payment Service
+
+```bash
+[unit test command]
+```
+
 **Integration tests** (run in each service)
 
 ```bash
@@ -102,7 +109,7 @@ On Linux or macOS, use `./mvnw -B test -Dtest='*IntegrationTests'`.
 
 ## Deployment
 
-The User Authentication and Product Catalog services run on a single **AWS EC2** instance, using **RDS MySQL** in higher environments. **GitHub Actions** builds, runs the unit tests and deploys automatically on every push to **main** branch. The Payment Service is not deployed yet.
+The **User Authentication Service** runs on **AWS EC2** with **RDS MySQL** in higher environments, and **GitHub Actions** builds, runs the unit tests and deploys it automatically on every push to **main** branch. Deployment of the Product Catalog and Payment services is in progress.
 
 ## Development Approach
 
@@ -110,7 +117,7 @@ Built with an AI-assisted workflow using **GitHub Copilot** and **OpenCode** for
 
 ## Status
 
-In progress: Payment Service (Razorpay order creation in test mode is done; signature verification, webhooks and AWS deployment are pending), Docker and Kafka-based messaging.
+In progress: Payment Service webhooks and signature verification, deployment of the Catalog and Payment services to AWS, Docker and Kafka-based messaging.
 
 ## Author
 
